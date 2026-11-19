@@ -5,12 +5,8 @@ Run after training: python app.py --model artifacts/model.joblib
 from __future__ import annotations
 import argparse, time
 import gradio as gr
-import numpy as np
-import librosa
 from joblib import load
-from src.features import extract_features
-
-TARGET_SR = 8000
+from features import predict_digit
 
 def load_model(path: str):
     return load(path)
@@ -22,14 +18,9 @@ def infer_fn(audio, model_path):
     if audio is None:
         return "No audio", None
     sr, data = audio
-    data = np.array(data, dtype=np.float32)
-    if sr != TARGET_SR:
-        data = librosa.resample(data, orig_sr=sr, target_sr=TARGET_SR)
-        sr = TARGET_SR
     t0 = time.perf_counter()
-    feat = extract_features(data, sr)
     model = load_model(model_path)
-    pred = int(model.predict(feat[None, :])[0])
+    pred = predict_digit(model, data, sr)
     latency_ms = (time.perf_counter() - t0) * 1000.0
     return f"{pred}", latency_ms
 

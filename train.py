@@ -8,7 +8,7 @@ from sklearn.svm import LinearSVC
 from sklearn.metrics import accuracy_score, f1_score, classification_report
 from sklearn.model_selection import StratifiedKFold
 from joblib import dump
-from . import data as D
+from data import build_xy
 
 def set_seeds(seed: int = 42):
     random.seed(seed)
@@ -28,8 +28,8 @@ def main(args):
     out.mkdir(parents=True, exist_ok=True)
 
     print("Loading features...")
-    X_train, y_train = D.build_xy("train", cache_dir=args.cache_dir, n_mfcc=args.n_mfcc)
-    X_test,  y_test  = D.build_xy("test",  cache_dir=args.cache_dir, n_mfcc=args.n_mfcc)
+    X_train, y_train = build_xy("train", cache_dir=args.cache_dir, n_mfcc=args.n_mfcc, dataset_dir=args.dataset_dir)
+    X_test, y_test = build_xy("test", cache_dir=args.cache_dir, n_mfcc=args.n_mfcc, dataset_dir=args.dataset_dir)
 
     print(f"Train shape: {X_train.shape}, Test shape: {X_test.shape}")
 
@@ -63,7 +63,6 @@ def main(args):
 
     # Save artifacts
     dump(final_model, out / "model.joblib")
-    import numpy as np
     np.save(out / "X_test.npy", X_test)
     np.save(out / "y_test.npy", y_test)
 
@@ -82,6 +81,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--out_dir", type=str, default="artifacts")
     p.add_argument("--cache_dir", type=str, default=None)
+    p.add_argument("--dataset_dir", help="Read the original train/test Parquet shards from a local directory")
     p.add_argument("--n_mfcc", type=int, default=20)
     p.add_argument("--cv", type=int, default=5)
     p.add_argument("--seed", type=int, default=42)

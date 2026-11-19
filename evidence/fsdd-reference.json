@@ -1,0 +1,164 @@
+{
+  "dataset": "mteb/free-spoken-digit-dataset",
+  "revision": "c34455c99604d35cb8d27328c267be1478efc903",
+  "split_sha256": {
+    "test-00000-of-00001.parquet": "eeef2d13b4307e65a82a43773758b6872e3ebcefb2a928ab42f1594929f1a1e6",
+    "train-00000-of-00001.parquet": "0131a53186276d2c42f99f1d7b6f95d271928083bcf2ced690f863ab14ed941e"
+  },
+  "train_rows": 2700,
+  "test_rows": 300,
+  "correct_test_predictions": 294,
+  "confusion_matrix_true_rows_predicted_columns": [
+    [
+      30,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      29,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      1,
+      28,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      29,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      30,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      30,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      29,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      30,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      29,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      30
+    ]
+  ],
+  "cv": {
+    "n_splits": 5,
+    "acc_mean": 0.97,
+    "acc_std": 0.005665577237325296,
+    "f1_macro_mean": 0.9699507275509234,
+    "f1_macro_std": 0.005710663718977828
+  },
+  "test": {
+    "accuracy": 0.98,
+    "f1_macro": 0.9799943470887508
+  },
+  "features": {
+    "n_mfcc": 20,
+    "vector_dim": 300
+  },
+  "model": "StandardScaler + LinearSVC",
+  "seed": 42,
+  "evaluation": "Unmodified eval.py reloaded the saved features and model and reproduced test metrics.",
+  "input_paths": "The first provided test WAV produced the same digit through the WAV CLI, the Gradio inference callback and the saved feature matrix.",
+  "runtime": {
+    "numpy": "1.26.0",
+    "scipy": "1.11.2",
+    "librosa": "0.11.0",
+    "scikit-learn": "1.3.0",
+    "datasets": "4.8.5",
+    "pyarrow": "21.0.0",
+    "soundfile": "0.14.0",
+    "gradio": "5.50.0"
+  },
+  "python": "3.11.9",
+  "scope": "Recording-level supplied splits. No new-speaker, microphone population or latency benchmark."
+}

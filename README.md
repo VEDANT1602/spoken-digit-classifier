@@ -1,63 +1,27 @@
-# spoken-digit-classifier
-# FSDD Spoken Digit Classifier — Lightweight MFCC + LinearSVC
+# Classifying a spoken digit from a short recording
 
-> Audio in → digit out (0–9), optimized for simplicity, speed, and clarity.
+Each clip becomes a 300-number vector at the default setting. The extractor computes 20 MFCCs, their first and second differences, then summarizes each coefficient by its mean, standard deviation and three quartiles. A scaler and a linear SVM take that vector as input. The smaller fixed-width input is convenient for a microphone demo, although pooling discards the order of frames. [Feature extraction](features.py) · [Training](train.py)
 
-## Why this approach
-- **Lightweight & fast:** classic features (MFCC + Δ + ΔΔ) + **LinearSVC** → sub-ms inference per clip on CPU.
-- **Reproducible:** deterministic seeds; single dependencies; small artifact footprint.
-- **Extendable:** swap features or model via CLI flags; optional Gradio app for mic testing.
+On the supplied FSDD split, the classifier got 294 of 300 held-out recordings right. All ten digits had 30 test clips each. It missed two recordings of “two” and one each of “one”, “three”, “six” and “eight”. Five-fold cross-validation on the 2,700 training recordings averaged 97.0% accuracy. [Run record, confusion matrix and source checksums](evidence/fsdd-reference.json)
 
-## Dataset
-- **Free Spoken Digit Dataset (FSDD)** via Hugging Face (`mteb/free-spoken-digit-dataset`) with **8 kHz WAV** audio and predefined **train/test** splits.
+## Train and check a model
 
-## Quickstart
+From the repository root in an activated Python 3.11 environment:
+
 ```bash
-# 1) Setup
-python -m venv .venv && source .venv/bin/activate  # (Linux/macOS)
-# On Windows: py -m venv .venv && .venv\\Scripts\\activate
-pip install -r requirements.txt
-
-# 2) Train + evaluate (creates ./artifacts with model + results.json)
-python -m src.train --out_dir artifacts
-
-# 3) Optional: separate eval/inspection
-python -m src.eval --artifacts artifacts
-
-# 4) Local demo (microphone / upload)
-python app.py --model artifacts/model.joblib
+python -m pip install -r requirements.txt
+python train.py --out_dir artifacts
+python eval.py --artifacts artifacts
+python infer.py --model artifacts/model.joblib --wav path/to/digit.wav
 ```
 
-## Results
-Results are written to `artifacts/results.json` and include CV mean±std and test-set metrics. 
-On a typical laptop CPU, **LinearSVC** on MFCC features obtains *high accuracy* (commonly >95% on FSDD) with **very low latency**. Your exact numbers may vary by run and environment.
+For the local microphone and upload interface, run `python app.py --model artifacts/model.joblib` after training. The WAV command and the interface use the same mono conversion, resampling and feature extraction path. The UI timer includes loading the model and extracting features.
 
-## Project structure
-```text
-fsdd-digit-classifier/
-├── requirements.txt
-├── README.md
-├── app.py
-└── src/
-    ├── data.py         # load HuggingFace FSDD, build X/y from audio
-    ├── features.py     # MFCC + Δ + ΔΔ pooled stats
-    ├── train.py        # CV + final fit, saves model + results.json
-    ├── eval.py         # reload & evaluate saved artifacts
-    └── infer.py        # CLI prediction on a .wav file
-```
+Training downloads the provided clips, cross-validates on the training split and evaluates the final fit on the test split. The upstream dataset card lists 2,700 training clips and 300 test clips. The evaluation does not test whether the speakers in the two sets are distinct. [FSDD dataset card](https://huggingface.co/datasets/mteb/free-spoken-digit-dataset/blob/c34455c99604d35cb8d27328c267be1478efc903/README.md)
 
-## Design notes
-- **Features:** 20 MFCCs + delta + delta²; pooled by mean/std/percentiles for robustness & compactness.
-- **Model:** `StandardScaler → LinearSVC`. Linear margins work well on MFCCs for small speech tasks.
-- **Responsiveness:** feature extraction dominates cost; model inference is ~O(d) with tiny d (~300–600).
-- **Leakage & splits:** we use the **provided train/test** split to avoid speaker leakage.
-- **Reproducibility:** fixed seed (42), explicit sample rate (8 kHz), saved artifacts.
+The training run writes `model.joblib`, test features and labels, and `results.json` with cross-validation and test metrics. Re-running `eval.py` loads that saved model and the same test features. Only load model files from a trusted source.
 
-## Extend (Ideas)
-- **Augmentations:** time shift, background noise, pitch/speed jitter (librosa.effects).
-- **Robustness:** add SNR sweeps; measure accuracy vs. noise; calibrate decision function.
-- **Models:** swap `LinearSVC` for `LogisticRegression`, `SVC(rbf)`, or a small 1D-CNN.
-- **Export:** ONNX/TF-Lite for edge devices.
+To reproduce the recorded run from downloaded Parquet shards, add `--dataset_dir path/to/shards` to the training command. The file hashes are in the run record. Three audio input regressions can also be run with `python -m unittest -v test_audio_inputs`, covering short recordings, stereo input and non-default feature counts.
 
 ## LLM Collaboration (what I recorded)
 1. Draft repo plan and file skeletons.
@@ -66,9 +30,6 @@ fsdd-digit-classifier/
 4. Debug feature dimensions, add CV, and write results to JSON.
 5. Brainstorm quick robustness checks (noise, shifts).
 
-## Ethical & licensing
-- FSDD is an open dataset; review its license before redistribution.
-- This repo is for a technical challenge; use responsibly.
+[Design prompts](DEVLOG_PROMPTS.md)
 
----
 **Author:** Vedant Thaker
