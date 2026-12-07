@@ -1,0 +1,82 @@
+{
+  "source": "FSDD official train/test shards",
+  "model": "standardized linear SVM, C=1, primal squared hinge",
+  "seed": 42,
+  "train_clips": 2700,
+  "test_clips": 300,
+  "shared_speakers": [
+    "george",
+    "jackson",
+    "lucas",
+    "nicolas",
+    "theo",
+    "yweweler"
+  ],
+  "per_speaker": [
+    {
+      "speaker": "george",
+      "test_clips": 50,
+      "training_clips_per_arm": 2250,
+      "full_train_correct": 50,
+      "size_matched_correct": 50,
+      "held_out_correct": 29,
+      "familiar_only_correct": 21,
+      "unseen_only_correct": 0
+    },
+    {
+      "speaker": "jackson",
+      "test_clips": 50,
+      "training_clips_per_arm": 2250,
+      "full_train_correct": 50,
+      "size_matched_correct": 50,
+      "held_out_correct": 41,
+      "familiar_only_correct": 9,
+      "unseen_only_correct": 0
+    },
+    {
+      "speaker": "lucas",
+      "test_clips": 50,
+      "training_clips_per_arm": 2250,
+      "full_train_correct": 47,
+      "size_matched_correct": 47,
+      "held_out_correct": 35,
+      "familiar_only_correct": 12,
+      "unseen_only_correct": 0
+    },
+    {
+      "speaker": "nicolas",
+      "test_clips": 50,
+      "training_clips_per_arm": 2250,
+      "full_train_correct": 49,
+      "size_matched_correct": 48,
+      "held_out_correct": 32,
+      "familiar_only_correct": 16,
+      "unseen_only_correct": 0
+    },
+    {
+      "speaker": "theo",
+      "test_clips": 50,
+      "training_clips_per_arm": 2250,
+      "full_train_correct": 49,
+      "size_matched_correct": 49,
+      "held_out_correct": 44,
+      "familiar_only_correct": 5,
+      "unseen_only_correct": 0
+    },
+    {
+      "speaker": "yweweler",
+      "test_clips": 50,
+      "training_clips_per_arm": 2250,
+      "full_train_correct": 50,
+      "size_matched_correct": 50,
+      "held_out_correct": 40,
+      "familiar_only_correct": 10,
+      "unseen_only_correct": 0
+    }
+  ],
+  "correct": {
+    "full_train_correct": 295,
+    "size_matched_correct": 294,
+    "held_out_correct": 221
+  }
+}
